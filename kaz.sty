@@ -4,33 +4,37 @@
 \RequirePackage{tikz}
 \usetikzlibrary{calc,positioning}
 
-\definecolor{GrilleMoFlCases}{HTML}{FFE9A8}
-\newdimen\B@grillemofl@taille
-\newcount\B@grillemofl@cols
-\newcount\B@grillemofl@lignes
+\definecolor{KazJaune}{HTML}{FFE9A8}
+\newdimen\B@kaz@taille
+\newcount\B@kaz@cols
+\newcount\B@kaz@lignes
 
 % #1 = nombre de colonnes, #2 = nombre de lignes
 % #3 = largeur totale de la grille (ex. 12cm)
 % #4 = taille de police (ex. 8pt)
-\newcommand{\debutMoFl}[4]{%
-  \B@grillemofl@cols=#1
-  \B@grillemofl@lignes=#2
-  \B@grillemofl@taille=\dimexpr(#3)/(#1)\relax
-  \def\B@grillemofl@police{#4}
-  \begin{tikzpicture}[x=\the\B@grillemofl@taille, y=-\the\B@grillemofl@taille]
+\newenvironment{kaz}[4]{%
+  \B@kaz@cols=#1
+  \B@kaz@lignes=#2
+  \B@kaz@taille=\dimexpr(#3)/(#1)\relax
+  \def\B@kaz@police{#4}
+  \begin{tikzpicture}[x=\the\B@kaz@taille, y=-\the\B@kaz@taille]
+}{%
+  \draw[black, step=\B@kaz@taille] (0,0) grid (\the\B@kaz@cols,\the\B@kaz@lignes);
+  \draw[black, line width=0.8pt] (0,0) rectangle (\the\B@kaz@cols,\the\B@kaz@lignes);
+  \end{tikzpicture}%
 }
 
 \newcommand{\caseMoFl}[4]{%
-    \IfSubStr{#3}{b}{\draw[black] (#1,#2-0.5) -- (#1-1,#2-0.5);}{\fill[GrilleMoFlCases] (#1-1,#2-1) rectangle (#1,#2);}
+    \IfSubStr{#3}{b}{\draw[black] (#1,#2-0.5) -- (#1-1,#2-0.5);}{\fill[KazJaune] (#1-1,#2-1) rectangle (#1,#2);}
 \IfSubStr{#3}{t}{
-\node[align=center, text width=\dimexpr\the\B@grillemofl@taille-1mm\relax, inner sep=0pt,
-      font=\fontsize{\B@grillemofl@police}{\B@grillemofl@police}\selectfont] at (#1-0.5,#2-0.75) {#4};
+\node[align=center, text width=\dimexpr\the\B@kaz@taille-1mm\relax, inner sep=0pt,
+      font=\fontsize{\B@kaz@police}{\B@kaz@police}\selectfont] at (#1-0.5,#2-0.75) {#4};
 }{\IfSubStr{#3}{b}{
-\node[align=center, text width=\dimexpr\the\B@grillemofl@taille-1mm\relax, inner sep=0pt,
-      font=\fontsize{\B@grillemofl@police}{\B@grillemofl@police}\selectfont] at (#1-0.5,#2-0.25) {#4};
+\node[align=center, text width=\dimexpr\the\B@kaz@taille-1mm\relax, inner sep=0pt,
+      font=\fontsize{\B@kaz@police}{\B@kaz@police}\selectfont] at (#1-0.5,#2-0.25) {#4};
 }{
-\node[align=center, text width=\dimexpr\the\B@grillemofl@taille-1mm\relax, inner sep=0pt,
-      font=\fontsize{\B@grillemofl@police}{\B@grillemofl@police}\selectfont] at (#1-0.5,#2-0.5) {#4};
+\node[align=center, text width=\dimexpr\the\B@kaz@taille-1mm\relax, inner sep=0pt,
+      font=\fontsize{\B@kaz@police}{\B@kaz@police}\selectfont] at (#1-0.5,#2-0.5) {#4};
 }}
       \IfSubStr{#3}{d}{
           \IfSubStr{#3}{c}{
@@ -60,9 +64,4 @@
       }}}{}
 }
 
-\newcommand{\finMoFl}{%
-  \draw[black, step=\B@grillemofl@taille] (0,0) grid (\the\B@grillemofl@cols,\the\B@grillemofl@lignes);
-  \draw[black, line width=0.8pt] (0,0) rectangle (\the\B@grillemofl@cols,\the\B@grillemofl@lignes);
-  \end{tikzpicture}%
-}
 
