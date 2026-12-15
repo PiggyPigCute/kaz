@@ -1,0 +1,68 @@
+\ProvidesPackage{motsfleches}
+\RequirePackage{xstring}
+\RequirePackage{xcolor}
+\RequirePackage{tikz}
+\usetikzlibrary{calc,positioning}
+
+\definecolor{GrilleMoFlCases}{HTML}{FFE9A8}
+\newdimen\B@grillemofl@taille
+\newcount\B@grillemofl@cols
+\newcount\B@grillemofl@lignes
+
+% #1 = nombre de colonnes, #2 = nombre de lignes
+% #3 = largeur totale de la grille (ex. 12cm)
+% #4 = taille de police (ex. 8pt)
+\newcommand{\debutMoFl}[4]{%
+  \B@grillemofl@cols=#1
+  \B@grillemofl@lignes=#2
+  \B@grillemofl@taille=\dimexpr(#3)/(#1)\relax
+  \def\B@grillemofl@police{#4}
+  \begin{tikzpicture}[x=\the\B@grillemofl@taille, y=-\the\B@grillemofl@taille]
+}
+
+\newcommand{\caseMoFl}[4]{%
+    \IfSubStr{#3}{b}{\draw[black] (#1,#2-0.5) -- (#1-1,#2-0.5);}{\fill[GrilleMoFlCases] (#1-1,#2-1) rectangle (#1,#2);}
+\IfSubStr{#3}{t}{
+\node[align=center, text width=\dimexpr\the\B@grillemofl@taille-1mm\relax, inner sep=0pt,
+      font=\fontsize{\B@grillemofl@police}{\B@grillemofl@police}\selectfont] at (#1-0.5,#2-0.75) {#4};
+}{\IfSubStr{#3}{b}{
+\node[align=center, text width=\dimexpr\the\B@grillemofl@taille-1mm\relax, inner sep=0pt,
+      font=\fontsize{\B@grillemofl@police}{\B@grillemofl@police}\selectfont] at (#1-0.5,#2-0.25) {#4};
+}{
+\node[align=center, text width=\dimexpr\the\B@grillemofl@taille-1mm\relax, inner sep=0pt,
+      font=\fontsize{\B@grillemofl@police}{\B@grillemofl@police}\selectfont] at (#1-0.5,#2-0.5) {#4};
+}}
+      \IfSubStr{#3}{d}{
+          \IfSubStr{#3}{c}{
+              \draw (#1-0.5,#2) -- (#1-0.5,#2+0.2); \draw[->] (#1-0.5,#2+0.2) -- (#1-0.3,#2+0.2);
+          }{
+              \draw[->] (#1-0.5,#2) -- (#1-0.5,#2+0.2);
+          }
+      }{}
+      \IfSubStr{#3}{r}{\IfSubStr{#3}{t}{
+          \IfSubStr{#3}{c}{
+              \draw (#1,#2-0.75) -- (#1+0.2,#2-0.75); \draw[->] (#1+0.2,#2-0.75) -- (#1+0.2,#2-0.55);
+          }{
+              \draw[->] (#1,#2-0.75) -- (#1+0.2,#2-0.75);
+          }
+      }{\IfSubStr{#3}{b}{
+          \IfSubStr{#3}{c}{
+              \draw (#1,#2-0.25) -- (#1+0.2,#2-0.25); \draw[->] (#1+0.2,#2-0.25) -- (#1+0.2,#2-0.05);
+          }{
+              \draw[->] (#1,#2-0.25) -- (#1+0.2,#2-0.25);
+          }
+      }{
+          \IfSubStr{#3}{c}{
+              \draw (#1,#2-0.5) -- (#1+0.2,#2-0.5); \draw[->] (#1+0.2,#2-0.5) -- (#1+0.2,#2-0.3);
+          }{
+              \draw[->] (#1,#2-0.5) -- (#1+0.2,#2-0.5);
+          }
+      }}}{}
+}
+
+\newcommand{\finMoFl}{%
+  \draw[black, step=\B@grillemofl@taille] (0,0) grid (\the\B@grillemofl@cols,\the\B@grillemofl@lignes);
+  \draw[black, line width=0.8pt] (0,0) rectangle (\the\B@grillemofl@cols,\the\B@grillemofl@lignes);
+  \end{tikzpicture}%
+}
+
