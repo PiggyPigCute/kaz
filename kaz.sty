@@ -27,8 +27,19 @@
 
 
 
-% --- Cases de Mots Fléchés ---
+% --- Mots Fléchés ---
 
+% \caseMoFl écrit une case (ou une demi case) de Mots-Fléchés
+% l'utilisateur·ice est censé utiliesr \mofl qui appelle \caseMoFl
+%  #1: position x dans la grille (entier)
+%  #2: position y dans la grille (entier)
+%  #3: direction, de la forme (d|r)(c|)(t|b|) signifiant respectivement
+%      · la flèche sort-elle en dessous ou à droite de la case
+%          (d comme down, r comme right)
+%      · si on note c, la flèche sera coudée
+%          (c comme corner)
+%      · si on note t ou b, ce sera une demi-case
+%          (t comme top, b comme bottom)
 \newcommand{\caseMoFl}[4]{%
     \IfSubStr{#3}{b}{\draw[black] (#1,#2-0.5) -- (#1-1,#2-0.5);}{\fill[KazJaune] (#1-1,#2-1) rectangle (#1,#2);}
 \IfSubStr{#3}{t}{
