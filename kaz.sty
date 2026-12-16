@@ -1,4 +1,4 @@
-\ProvidesPackage{motsfleches}
+\ProvidesPackage{kaz}
 \RequirePackage{xstring}
 \RequirePackage{xcolor}
 \RequirePackage{tikz}
@@ -9,20 +9,25 @@
 \newcount\B@kaz@cols
 \newcount\B@kaz@lignes
 
-% #1 = nombre de colonnes, #2 = nombre de lignes
-% #3 = largeur totale de la grille (ex. 12cm)
-% #4 = taille de police (ex. 8pt)
-\newenvironment{kaz}[4]{%
+% --- Environement kaz ---
+
+% #1 = nombre de colonnes
+% #2 = nombre de lignes
+% #3 = largeur totale de la grille (ex: 3\columnwidth)
+\newenvironment{kaz}[3]{%
   \B@kaz@cols=#1
   \B@kaz@lignes=#2
   \B@kaz@taille=\dimexpr(#3)/(#1)\relax
-  \def\B@kaz@police{#4}
   \begin{tikzpicture}[x=\the\B@kaz@taille, y=-\the\B@kaz@taille]
 }{%
   \draw[black, step=\B@kaz@taille] (0,0) grid (\the\B@kaz@cols,\the\B@kaz@lignes);
   \draw[black, line width=0.8pt] (0,0) rectangle (\the\B@kaz@cols,\the\B@kaz@lignes);
   \end{tikzpicture}%
 }
+
+
+
+% --- Cases de Mots Fléchés ---
 
 \newcommand{\caseMoFl}[4]{%
     \IfSubStr{#3}{b}{\draw[black] (#1,#2-0.5) -- (#1-1,#2-0.5);}{\fill[KazJaune] (#1-1,#2-1) rectangle (#1,#2);}
@@ -63,5 +68,37 @@
           }
       }}}{}
 }
+
+\ExplSyntaxOn
+\seq_new:N \l__kaz_entrees_seq
+\tl_new:N \l__kaz_col_tl
+\tl_new:N \l__kaz_lig_tl
+\tl_new:N \l__kaz_dir_tl
+\tl_new:N \l__kaz_texte_tl
+
+\NewDocumentCommand{\mofl}{O{8pt} m}{
+  \def\B@kaz@police{#1}
+  \seq_set_split:Nnn \l__kaz_entrees_seq { \\ } {#2}
+  \seq_map_inline:Nn \l__kaz_entrees_seq {
+    \tl_if_blank:nF {##1} { \__kaz_entree:w ##1 \q_stop }
+  }
+}
+
+% \__kaz_entree prend un arg de la forme suivante
+%   x, y, dir, texte dans la case (qui peut même contenir des virgules) \qstop
+\cs_new_protected:Npn \__kaz_entree:w #1 , #2 , #3 , #4 \q_stop {
+  \tl_set:Ne \l__kaz_col_tl { \tl_trim_spaces:n {#1} }
+  \tl_set:Ne \l__kaz_lig_tl { \tl_trim_spaces:n {#2} }
+  \tl_set:Ne \l__kaz_dir_tl { \tl_trim_spaces:n {#3} }
+  \tl_set:Nn \l__kaz_texte_tl {#4}
+  \tl_trim_spaces:N \l__kaz_texte_tl
+  \use:e
+   {
+    \exp_not:N \caseMoFl
+     { \l__kaz_col_tl } { \l__kaz_lig_tl } { \l__kaz_dir_tl }
+     { \exp_not:V \l__kaz_texte_tl }
+   }
+ }
+\ExplSyntaxOff
 
 
