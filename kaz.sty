@@ -22,22 +22,78 @@
   \B@kaz@cols=#1
   \B@kaz@lignes=#2
   \B@kaz@taille=\dimexpr(#3)/(#1)\relax
+  \kazInitSticks{#1}{#2}{#3}
   \begin{center}
   \begin{tikzpicture}[x=\the\B@kaz@taille, y=-\the\B@kaz@taille]
 }{%
-  \draw[black, step=\B@kaz@taille] (0,0) grid (\the\B@kaz@cols,\the\B@kaz@lignes);
-  \draw[black, line width=0.8pt] (0,0) rectangle (\the\B@kaz@cols,\the\B@kaz@lignes);
+  \kazDrawGrid
+  % \draw[black, step=\B@kaz@taille] (0,0) grid (\the\B@kaz@cols,\the\B@kaz@lignes);
+  % \draw[black, line width=0.8pt] (0,0) rectangle (\the\B@kaz@cols,\the\B@kaz@lignes);
   \end{tikzpicture}
   \end{center}%
 }
+
+
+\ExplSyntaxOn
+\seq_new:N \l__kaz_hsticks_seq
+\seq_new:N \l__kaz_vsticks_seq
+\int_new:N \l__kaz_x_int
+\int_new:N \l__kaz_y_int
+\cs_generate_variant:Nn \seq_set_split:Nnn { Nne }
+
+% Style TikZ d'un bâton. Doit être *développable* (\cs_new:Npn et non
+% \NewDocumentCommand) pour pouvoir être développé dans les options de \draw.
+% En syntaxe expl3 les espaces sont ignorés : il faut écrire ~.
+\cs_new:Npn \kazStickStyle #1 {
+  \str_case:nnF {#1} {
+    {-} {}
+    {|} {}
+    {:} {densely~dotted}
+    {.} {dotted}
+    {;} {dashed}
+    {>} {thick}
+    {<} {thin}
+  } {#1}
+}
+
+\NewDocumentCommand{\kazInitSticks}{mmm}{
+  \seq_set_split:Nne \l__kaz_hsticks_seq { / } {
+    \prg_replicate:nn {#2 + 1} { \prg_replicate:ne {#1} {{#3},} / }
+  }
+  \seq_set_split:Nne \l__kaz_vsticks_seq { / } {
+    \prg_replicate:nn {#2} { \prg_replicate:ne {#1 + 1} {{#3},} / }
+  }
+}
+
+\cs_new_protected:Npn \__kaz_draw_sticks:Nnn #1 #2 #3 {
+  \int_zero:N \l__kaz_y_int
+  \seq_map_inline:Nn #1 {
+    \int_zero:N \l__kaz_x_int
+    \clist_map_inline:nn {##1} {
+      \use:e {
+        \exp_not:N \draw [ \kazStickStyle {####1} ]
+          ( \int_use:N \l__kaz_x_int , \int_use:N \l__kaz_y_int )
+          -- ++ ( #2 , #3 ) ;
+      }
+      \int_incr:N \l__kaz_x_int
+    }
+    \int_incr:N \l__kaz_y_int
+  }
+}
+
+\NewDocumentCommand{\kazDrawGrid}{}{
+  \__kaz_draw_sticks:Nnn \l__kaz_hsticks_seq {1} {0}
+  \__kaz_draw_sticks:Nnn \l__kaz_vsticks_seq {0} {1}
+}
+\ExplSyntaxOff
 
 
 % --- \kazTexts ---
 
 % \kazOneText écrit qqchose dans une case spécifique
 % l'utilisateur est censé utiliser \kazTexts qui appelle \kazOneText
-%   #1: position x dans la grille (entier), décalé de \offsetx
-%   #2: position y dans la grille (entier), décalé de \offsety
+%   #1: position x dans la grille (entier)
+%   #2: position y dans la grille (entier)
 %   #3: texte à écrire
 % Si B@kaz@autofontsize est à true
 %   on modifie \B@kaz@fontsize en fonction de la taille des cases et à la longueur du texte
@@ -47,23 +103,22 @@
         \pgfmathsetlengthmacro{\B@kaz@fontsize}{0.9*\B@kaz@taille/\textlength}
     }{}
     \node[align=center, text width=\dimexpr\the\B@kaz@taille-1mm\relax, inner sep=0pt,
-      font=\fontsize{\B@kaz@fontsize}{\B@kaz@fontsize}\selectfont] at (#1-0.5+\offsetx,#2-0.5+\offsety) {#3};
+      font=\fontsize{\B@kaz@fontsize}{\B@kaz@fontsize}\selectfont] at (#1-0.5,#2-0.5) {#3};
 }
 
 \ExplSyntaxOn
 \seq_new:N \l__kaz_texts_lignes_seq
+\seq_new:N \l__kaz_cases_seq
 
-\NewDocumentCommand{\kazTexts}{O{1} O{1} O{0pt} m}{
-  \def\offsetx{#1}
-  \def\offsety{#2}
-  \ifdim#3=0pt
+\NewDocumentCommand{\kazTexts}{O{0pt} m}{
+  \ifdim#1=0pt
     \booltrue{B@kaz@autofontsize}
   \else
     \boolfalse{B@kaz@autofontsize}
-    \def\B@kaz@fontsize{#3}
+    \def\B@kaz@fontsize{#1}
   \fi
   \setcounter{B@kaz@y}{0}
-  \seq_set_split:Nnn \l__kaz_texts_lignes_seq { \\ } {#4}
+  \seq_set_split:Nnn \l__kaz_texts_lignes_seq { \\ } {#2}
   \seq_map_inline:Nn \l__kaz_texts_lignes_seq {
     \tl_if_blank:nF {##1} {
       \setcounter{B@kaz@x}{0}
@@ -175,5 +230,3 @@
    }
  }
 \ExplSyntaxOff
-
-
