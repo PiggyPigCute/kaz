@@ -5,7 +5,23 @@
 \RequirePackage{tikz}
 \usetikzlibrary{calc,positioning}
 
-\definecolor{KazJaune}{HTML}{FFE9A8}
+\definecolor{Kazw}{HTML}{FFFFFF}
+\definecolor{KazW}{HTML}{CCCCCC}
+\definecolor{Kazk}{HTML}{555555}
+\definecolor{KazK}{HTML}{000000}
+\definecolor{Kazr}{HTML}{FFA8A8}
+\definecolor{KazR}{HTML}{D10000}
+\definecolor{Kazy}{HTML}{FFE9A8}
+\definecolor{KazY}{HTML}{FFBF00}
+\definecolor{Kazg}{HTML}{A8FFAC}
+\definecolor{KazG}{HTML}{00D10A}
+\definecolor{Kazb}{HTML}{A8FFFC}
+\definecolor{KazB}{HTML}{003FD1}
+\definecolor{Kazp}{HTML}{ECA8FF}
+\definecolor{KazP}{HTML}{A400D1}
+\definecolor{Kazm}{HTML}{D9C7BA}
+\definecolor{KazM}{HTML}{856C5E}
+
 \newdimen\B@kaz@taille
 \newcount\B@kaz@cols
 \newcount\B@kaz@lignes
@@ -163,7 +179,7 @@
 %          (t comme top, b comme bottom)
 % #4: texte à écrire
 \newcommand{\kazOneMofl}[4]{%
-    \IfSubStr{#3}{b}{\draw[black] (#1,#2-0.5) -- (#1-1,#2-0.5);}{\fill[KazJaune] (#1-1,#2-1) rectangle (#1,#2);}
+    \IfSubStr{#3}{b}{\draw[black] (#1,#2-0.5) -- (#1-1,#2-0.5);}{\fill[Kazy] (#1-1,#2-1) rectangle (#1,#2);}
 \IfSubStr{#3}{t}{
 \node[align=center, text width=\dimexpr\the\B@kaz@taille-1mm\relax, inner sep=0pt,
       font=\fontsize{\B@kaz@fontsize}{\B@kaz@fontsize}\selectfont] at (#1-0.5,#2-0.75) {#4};
@@ -235,3 +251,36 @@
    }
  }
 \ExplSyntaxOff
+
+
+% --- Colors ---
+
+\newcommand{\kazOneColor}[3]{
+  \fill[#3] (#1-1,#2-1) rectangle (#1,#2);
+}
+
+\ExplSyntaxOn
+
+\seq_new:N \l__kaz_colors_lines_seq
+
+\NewDocumentCommand{\kazColors}{m}{
+  \int_zero:N \l__kaz_y_int
+  \seq_set_split:Nnn \l__kaz_colors_lines_seq {\\} {#1}
+  \seq_map_inline:Nn \l__kaz_colors_lines_seq {
+    \int_incr:N \l__kaz_y_int
+    \tl_if_blank:nF {##1} {
+      \int_zero:N \l__kaz_x_int
+      \clist_map_inline:nn {##1} {
+        \int_incr:N \l__kaz_x_int
+        \tl_if_blank:nF {####1} {
+          \use:e {
+            \exp_not:N \kazOneColor
+            {\l__kaz_x_int}
+            {\l__kaz_y_int}
+            {Kaz ####1}
+          }
+        }
+      }
+    }
+  }
+}
