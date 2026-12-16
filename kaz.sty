@@ -10,8 +10,6 @@
 \newcount\B@kaz@cols
 \newcount\B@kaz@lignes
 \newbool{B@kaz@autofontsize}
-\newcounter{B@kaz@x}
-\newcounter{B@kaz@y}
 
 % --- Environement kaz ---
 
@@ -22,7 +20,7 @@
   \B@kaz@cols=#1
   \B@kaz@lignes=#2
   \B@kaz@taille=\dimexpr(#3)/(#1)\relax
-  \kazInitSticks{#1}{#2}{#3}
+  \kazAllSticks{#1}{#2}{-}
   \begin{center}
   \begin{tikzpicture}[x=\the\B@kaz@taille, y=-\the\B@kaz@taille]
 }{%
@@ -34,6 +32,8 @@
 }
 
 
+% --- Grid and Sticks (\kazDrawGrid, \kazInitSticks, \kaz(H|V)Sticks, \kazAllSticks) ---
+
 \ExplSyntaxOn
 \seq_new:N \l__kaz_hsticks_seq
 \seq_new:N \l__kaz_vsticks_seq
@@ -41,9 +41,6 @@
 \int_new:N \l__kaz_y_int
 \cs_generate_variant:Nn \seq_set_split:Nnn { Nne }
 
-% Style TikZ d'un bâton. Doit être *développable* (\cs_new:Npn et non
-% \NewDocumentCommand) pour pouvoir être développé dans les options de \draw.
-% En syntaxe expl3 les espaces sont ignorés : il faut écrire ~.
 \cs_new:Npn \kazStickStyle #1 {
   \str_case:nnF {#1} {
     {-} {}
@@ -51,17 +48,25 @@
     {:} {densely~dotted}
     {.} {dotted}
     {;} {dashed}
-    {>} {thick}
+    {>} {ultra~thick}
     {<} {thin}
   } {#1}
 }
 
-\NewDocumentCommand{\kazInitSticks}{mmm}{
+\NewDocumentCommand{\kazHSticks}{m}{
+  \seq_set_split:Nnn \l__kaz_hsticks_seq {\\} {#1}
+}
+
+\NewDocumentCommand{\kazVSticks}{m}{
+  \seq_set_split:Nnn \l__kaz_vsticks_seq {\\} {#1}
+}
+
+\NewDocumentCommand{\kazAllSticks}{mmm}{
   \seq_set_split:Nne \l__kaz_hsticks_seq { / } {
-    \prg_replicate:nn {#2 + 1} { \prg_replicate:ne {#1} {{#3},} / }
+    \prg_replicate:nn {#2 + 1} { \prg_replicate:nn {#1} {{#3},} / }
   }
   \seq_set_split:Nne \l__kaz_vsticks_seq { / } {
-    \prg_replicate:nn {#2} { \prg_replicate:ne {#1 + 1} {{#3},} / }
+    \prg_replicate:nn {#2} { \prg_replicate:nn {#1 + 1} {{#3},} / }
   }
 }
 
@@ -117,24 +122,24 @@
     \boolfalse{B@kaz@autofontsize}
     \def\B@kaz@fontsize{#1}
   \fi
-  \setcounter{B@kaz@y}{0}
+  \int_zero:N \l__kaz_y_int
   \seq_set_split:Nnn \l__kaz_texts_lignes_seq { \\ } {#2}
   \seq_map_inline:Nn \l__kaz_texts_lignes_seq {
+    \int_incr:N \l__kaz_y_int
     \tl_if_blank:nF {##1} {
-      \setcounter{B@kaz@x}{0}
+      \int_zero:N \l__kaz_x_int
       % \seq_set_split garde les éléments vides, contrairement aux clists
       \seq_set_split:Nnn \l__kaz_cases_seq { , } {##1}
       \seq_map_inline:Nn \l__kaz_cases_seq {
+        \int_incr:N \l__kaz_x_int
         \tl_if_blank:nF {####1} {
           \use:e {
             \exp_not:N \kazOneText
-            {\arabic{B@kaz@x}} {\arabic{B@kaz@y}} {####1}
+            {\l__kaz_x_int} {\l__kaz_y_int} {####1}
           }
         }
-        \stepcounter{B@kaz@x}
       }
     }
-    \stepcounter{B@kaz@y}
   }
 }
 
